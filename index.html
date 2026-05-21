@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Realitatea Economica — Moldova</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --card: #ffffff;
+  --text: #1a1f2e;
+  --muted: #5b6478;
+  --border: #e3e6ee;
+  --accent: #1f4eda;
+  --accent-2: #0a8f5e;
+  --warn: #d97706;
+  --bad: #c83b3b;
+  --chip: #eef1fa;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.45;
+}
+.wrap { max-width: 1280px; margin: 0 auto; padding: 24px; }
+header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 18px;
+}
+h1 { font-size: 22px; margin: 0; font-weight: 650; letter-spacing: -0.01em; }
+header .sub { color: var(--muted); font-size: 13px; }
+header .meta {
+  display: flex;
+  gap: 14px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+header .meta span { display: inline-flex; align-items: center; gap: 4px; }
+nav.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 14px 0 18px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+}
+nav.tabs button {
+  background: none;
+  border: none;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  font-weight: 500;
+  font-family: inherit;
+  transition: color .15s, border-color .15s;
+}
+nav.tabs button:hover { color: var(--text); }
+nav.tabs button.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.section { display: none; }
+.section.active { display: block; }
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.kpi {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.kpi .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+.kpi .value { font-size: 22px; font-weight: 650; margin-top: 4px; letter-spacing: -0.01em; }
+.kpi .delta { font-size: 12px; margin-top: 4px; color: var(--muted); }
+.kpi .delta.up { color: var(--accent-2); }
+.kpi .delta.down { color: var(--bad); }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+  gap: 14px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+}
+.card h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.card .desc {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.chart-box { position: relative; height: 280px; }
+.chart-box.tall { height: 340px; }
+.note {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 8px;
+  border-top: 1px dashed var(--border);
+  padding-top: 8px;
+}
+.analysis {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text);
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: #fafbfd;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 4px 4px 0;
+}
+.analysis strong { color: var(--accent); font-weight: 600; }
+.analysis .tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+table.simple {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+table.simple th, table.simple td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+table.simple th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; }
+table.simple td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  background: var(--chip);
+  color: var(--accent);
+}
+.badge.good { background: #e7f5ee; color: var(--accent-2); }
+.badge.warn { background: #fdf1dd; color: var(--warn); }
+.badge.bad { background: #fbe6e6; color: var(--bad); }
+footer {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--muted);
+}
+footer a { color: var(--accent); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+.callout {
+  background: #f0f4ff;
+  border-left: 3px solid var(--accent);
+  padding: 10px 12px;
+  font-size: 12px;
+  margin: 0 0 14px;
+  border-radius: 0 6px 6px 0;
+  color: var(--text);
+}
+@media (max-width: 700px) {
+  .grid { grid-template-columns: 1fr; }
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .wrap { padding: 14px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Realitatea Economica</h1>
+  <div class="sub">Dinamica economica si stabilitatea financiara a Moldovei — dashboard agregat pe baza datelor publicate de BNM si Ministerul Finantelor, perioada 2023 - mai 2026.</div>
+  <div class="meta">
+    <span>Sursa: bnm.md, mf.gov.md, statistica.gov.md</span>
+    <span>Actualizat: 21 mai 2026</span>
+    <span>Frecventa: lunara / trimestriala</span>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="active" data-tab="monetar">Politica monetara &amp; inflatie</button>
+  <button data-tab="valutar">Curs valutar &amp; rezerve</button>
+  <button data-tab="bancar">Sector bancar</button>
+  <button data-tab="macro">Macro &amp; balanta de plati</button>
+  <button data-tab="buget">Buget public national</button>
+</nav>
+
+<!-- ============ SECTIUNEA 1: MONETAR ============ -->
+<section id="monetar" class="section active">
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="label">Rata de baza</div>
+      <div class="value">6,50%</div>
+      <div class="delta up">+1,50 pp (din 07.05.2026)</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Coridor depozit / credit overnight</div>
+      <div class="value">4,50 / 8,50%</div>
+      <div class="delta">±2,00 pp fata de rata de baza</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Rata inflatiei (apr. 2026)</div>
+      <div class="value">6,8%</div>
+      <div class="delta down">peste tinta 5% ±1,5pp</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Inflatie medie 2025</div>
+      <div class="value">7,8%</div>
+      <div class="delta">vs prognoza 2026: ~5%</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    Pe 07.05.2026 BNM a majorat rata de baza la 6,50% (de la 5,00%), invocand presiunile inflationiste alimentate de socul preturilor la energie si materii prime. Inflatia anuala a urcat din nou peste limita superioara a coridorului de variatie de ±1,5pp fata de tinta de 5%.
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Rata de baza BNM (% pe an)</h3>
+      <div class="desc">Evolutia ratei aplicate principalelor operatiuni de politica monetara pe termen scurt.</div>
+      <div class="chart-box tall"><canvas id="ch_baza"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        Trei cicluri distincte de politica monetara in trei ani: <strong>relaxare puternica</strong> in 2023-2024 (de la 10% la 3,60% pe masura ce inflatia s-a stabilizat), <strong>reluare a inaspririi</strong> in ianuarie 2025 cand presiunile inflationiste au revenit (+2pp intr-o singura sedinta), si <strong>noul soc</strong> din mai 2026 (+1,5pp la 6,50%) declansat de scumpirile la energie. Volatilitatea ridicata reflecta o economie mica si deschisa, foarte expusa socurilor externe.
+      </div>
+      <div class="note">Sursa: BNM — Ratele dobanzilor (decizii ale Comitetului Executiv, 2023-2026).</div>
+    </div>
+
+    <div class="card">
+      <h3>Rata anuala a inflatiei (IPC, %)</h3>
+      <div class="desc">Tinta de inflatie: 5,0% ±1,5pp. Datele IPC sunt calculate de BNS, BNM le foloseste in deciziile de politica monetara.</div>
+      <div class="chart-box tall"><canvas id="ch_inflatie"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        Inflatia a scazut spectaculos din varful de <strong>27,1%</strong> (ian. 2023) la sub 4% in 2024, dar a reaccelerat ferm in 2025 la <strong>media de 7,8%</strong>, depasind constant limita superioara a coridorului. Revenirea sub tinta in ianuarie 2026 (4,85%) a fost de scurta durata — in aprilie 2026 a urcat din nou la 6,8%. Pattern-ul confirma fragilitatea ancorarii asteptarilor inflationiste si dependenta de socurile energetice si alimentare.
+      </div>
+      <div class="note">Sursa: BNM — Raport asupra inflatiei nr. 1 si 2 / 2026; BNS.</div>
+    </div>
+
+    <div class="card">
+      <h3>Decizii de politica monetara (ultimul ciclu)</h3>
+      <div class="desc">Tabel rezumat al deciziilor BNM. Coridorul facilitatilor permanente este simetric (±2pp).</div>
+      <table class="simple">
+        <thead><tr><th>Data deciziei</th><th>Depozit O/N</th><th>Rata de baza</th><th>Repo</th><th>Credit O/N</th></tr></thead>
+        <tbody id="tbl_decizii"></tbody>
+      </table>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        BNM a operat <strong>12 ajustari ale ratei</strong> in 3 ani — o frecventa atipica pentru o banca centrala in mod normal, indicand instabilitate macroeconomica persistenta. Coridorul simetric ±2pp este standard si pastreaza ratele de pe piata interbancara apropiate de rata de politica, dar amplitudinea totala (de la 5,60% la 12,00% pe credit overnight in 2023) sugereaza ca transmisia monetara catre creditele bancare ramane intarziata.
+      </div>
+      <div class="note">Sursa: BNM — Ratele dobanzilor.</div>
+    </div>
+
+    <div class="card">
+      <h3>Inflatie vs Rata de baza (lunar)</h3>
+      <div class="desc">Reactia BNM la dinamica inflatiei: rata reala a politicii monetare oscileaza in functie de gap-ul fata de tinta.</div>
+      <div class="chart-box tall"><canvas id="ch_inflatie_baza"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        Suprapunerea evidentiaza <strong>reactivitatea BNM</strong>: in 2024 rata reala (baza minus inflatie) a fost usor negativa (~-0,7pp), iar in mijlocul 2025 a devenit pozitiva (rata 6,25% vs IPC 7,9%). Caracteristic este <strong>lag-ul de reactie</strong> — inaspririle vin dupa ce inflatia e deja in crestere, in timp ce reducerile (dec. 2025 la 5,00%) au fost grabite si rapid corectate prin majorarea din mai 2026.
+      </div>
+      <div class="note">Sursa: BNM (rata de baza); BNS, BNM Raport inflatie (IPC).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTIUNEA 2: VALUTAR ============ -->
+<section id="valutar" class="section">
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="label">Curs MDL/EUR (20.05.2026)</div>
+      <div class="value">20,1246</div>
+      <div class="delta">curs oficial BNM</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Curs MDL/USD (20.05.2026)</div>
+      <div class="value">17,3174</div>
+      <div class="delta">curs oficial BNM</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Rezerve valutare (sf. 2025)</div>
+      <div class="value">5,10 mlrd EUR</div>
+      <div class="delta">echivalent ~ 5,3 luni de import</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Rezerve (23.01.2026)</div>
+      <div class="value">5,12 mlrd EUR</div>
+      <div class="delta up">+12 mil EUR vs sf. 2025</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    Din 01.01.2025 BNM raporteaza rezervele internationale in EUR (anterior in USD), in linie cu o pondere mai mare a euro in tranzactiile externe ale Moldovei. Rezervele acopera confortabil obligatiile externe pe termen scurt.
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Curs valutar oficial BNM (lunar)</h3>
+      <div class="desc">Evolutia cursurilor de referinta MDL/EUR si MDL/USD (medii lunare aproximative).</div>
+      <div class="chart-box tall"><canvas id="ch_curs"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        Leul s-a depreciat <strong>moderat fata de euro</strong> (~+4,3% in 2,5 ani) — o devalorizare gestionata care reflecta diferentialul de inflatie. In contrast, MDL/USD a fost mult mai volatil, oscilatiile fiind dominate de raportul EUR/USD pe pietele internationale, nu de fundamentele moldovenesti. Stabilitatea relativa a MDL/EUR este un semnal ca BNM intervine activ pentru a tempera socurile, dar tendinta clara este de depreciere.
+      </div>
+      <div class="note">Sursa: BNM — Ratele de schimb. Valori reprezentative pe baza datelor publicate.</div>
+    </div>
+
+    <div class="card">
+      <h3>Active oficiale de rezerva (mil. EUR)</h3>
+      <div class="desc">Stocul lunar al rezervelor internationale gestionate de BNM in 2025 si inceput 2026.</div>
+      <div class="chart-box tall"><canvas id="ch_rezerve"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        Prima jumatate a 2025 a vazut o <strong>"ardere" de aproape 400 mil EUR</strong> din rezerve (dec. 2024 → mai 2025), interpretata ca interventii BNM pentru a stabiliza leul si finanta deficitele externe. A urmat o revenire vizibila din iunie 2025 (+221 mil EUR intr-o luna), probabil pe fondul intrarilor de la FMI, UE sau plasamente externe ale Ministerului Finantelor. Stocul ramane stabil in jur de <strong>5,1 mlrd EUR</strong>, suficient pentru ~5 luni de import.
+      </div>
+      <div class="note">Sursa: BNM — Informatie privind evolutia activelor oficiale de rezerva (publicari lunare).</div>
+    </div>
+
+    <div class="card">
+      <h3>Rezerve la sfarsit de an</h3>
+      <div class="desc">Tendinta multi-anuala. Atentie: 2023-2024 raportate in USD, 2025+ in EUR (BNM a schimbat moneda de raportare).</div>
+      <div class="chart-box"><canvas id="ch_rezerve_an"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        Pe termen lung, rezervele au crescut de la <strong>4,5 mlrd USD (2022) la peste 5 mlrd (2023+)</strong>, semn de consolidare a capacitatii de aparare valutara. Trecerea de la raportarea in USD la EUR din 2025 reflecta realitatea ca <strong>~80% din comertul si remitentele Moldovei sunt denominate in euro</strong> — o decizie tehnica corecta care insa face comparatiile multi-anuale mai dificile.
+      </div>
+      <div class="note">Sursa: BNM — comunicate de presa privind activele oficiale de rezerva.</div>
+    </div>
+
+    <div class="card">
+      <h3>Tendinta cursului MDL/EUR (raport scurt)</h3>
+      <div class="desc">In ultimii 3 ani leul s-a depreciat moderat fata de euro (~+5% nominal), pe fondul evolutiilor balantei de plati si politicii monetare ECB.</div>
+      <table class="simple">
+        <thead><tr><th>Perioada</th><th>MDL/EUR</th><th>MDL/USD</th></tr></thead>
+        <tbody>
+          <tr><td>Dec. 2023</td><td class="num">19,15</td><td class="num">17,33</td></tr>
+          <tr><td>Dec. 2024</td><td class="num">19,52</td><td class="num">18,75</td></tr>
+          <tr><td>Iun. 2025</td><td class="num">19,87</td><td class="num">17,10</td></tr>
+          <tr><td>Dec. 2025</td><td class="num">20,06</td><td class="num">17,40</td></tr>
+          <tr><td>20.05.2026</td><td class="num">20,12</td><td class="num">17,32</td></tr>
+        </tbody>
+      </table>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        Deprecierea MDL/EUR de la 19,15 la 20,12 (<strong>+5,1% cumulat in 2,5 ani</strong>) este mult sub diferentialul de inflatie cumulat fata de zona euro (~15-20%), ceea ce sugereaza ca <strong>cursul real efectiv s-a apreciat</strong> — un risc pentru competitivitatea exporturilor moldovenesti. Stabilitatea nominala este sustinuta de remitente si de fluxuri de finantare externa, dar erodeaza treptat baza exportatoare.
+      </div>
+      <div class="note">Sursa: BNM — Ratele de schimb (valori reprezentative la sfarsit de luna).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTIUNEA 3: BANCAR ============ -->
+<section id="bancar" class="section">
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="label">Active totale (T3 2025)</div>
+      <div class="value">181,1 mlrd lei</div>
+      <div class="delta up">+6,3% YTD</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Credite brute (T3 2025)</div>
+      <div class="value">99,2 mlrd lei</div>
+      <div class="delta up">+22,8% YoY</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Depozite (T3 2025)</div>
+      <div class="value">137,3 mlrd lei</div>
+      <div class="delta up">+6,4% YTD</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Rata NPL</div>
+      <div class="value">4,5%</div>
+      <div class="delta">+0,3pp T/T</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Adecvarea capitalului</div>
+      <div class="value">24,6%</div>
+      <div class="delta">cu mult peste 10% minim</div>
+    </div>
+    <div class="kpi">
+      <div class="label">ROA / ROE</div>
+      <div class="value">2,3% / 14,5%</div>
+      <div class="delta up">profitabilitate solida</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    Sectorul bancar moldovenesc ramane stabil. Indicele de stres financiar din Raportul de Stabilitate Financiara T4 2025 este 0,39 — sub pragul de 0,52, iar nivelul de vulnerabilitate (-0,43) indica absenta acumularii de risc sistemic. Creditarea s-a accelerat puternic in 2025.
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Active, credite si depozite (mlrd lei)</h3>
+      <div class="desc">Evolutia trimestriala a principalelor agregate bilantiere ale sectorului bancar.</div>
+      <div class="chart-box tall"><canvas id="ch_bilant"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        Cea mai vizibila evolutie: <strong>creditele cresc de 3x mai rapid decat depozitele</strong> (+22,8% vs +6,4% in 2025). Ponderea creditelor in active urca de la 50,8% la 54,8% — o reluare clara a intermedierii financiare dupa anii de stagnare. Decalajul depozite-credite (~38 mlrd lei) ramane confortabil, deci finantarea creditarii nu este in stres, dar trendul merita monitorizat daca se mentine in 2026.
+      </div>
+      <div class="note">Sursa: BNM — Situatia financiara a sectorului bancar (T1-T3 2025).</div>
+    </div>
+
+    <div class="card">
+      <h3>Indicatori de profitabilitate &amp; prudentiali (%)</h3>
+      <div class="desc">Rentabilitate (ROA, ROE), adecvarea capitalului si credite neperformante.</div>
+      <div class="chart-box tall"><canvas id="ch_prudential"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        Imagine de <strong>sector solid si profitabil</strong>: adecvarea capitalului 24,6% este de aproape 2,5x peste minimul reglementar de 10%, iar ROE de ~14,5% este atractiv pentru investitori. NPL la 4,5% ramane sub pragul de alerta de 5% — dar trendul ascendent (+0,3pp intr-un trimestru) si ritmul de crestere a creditelor sugereaza ca riscul de credit se va materializa cu intarziere. Indicele de stres (0,39) confirma absenta riscului sistemic acum.
+      </div>
+      <div class="note">Sursa: BNM — Raport de stabilitate financiara T1 si T4 2025.</div>
+    </div>
+
+    <div class="card">
+      <h3>Profit net agregat al sectorului bancar (mlrd lei)</h3>
+      <div class="desc">Profitul net a crescut cu +23% in 2025, sustinut de marje solide si volume de creditare in expansiune.</div>
+      <div class="chart-box"><canvas id="ch_profit"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        Profitul a crescut <strong>+56% in patru ani</strong> (3,2 → 5,0 mlrd lei). Saltul din 2025 (+0,9 mlrd lei, +23%) este alimentat de ratele inalte ale dobanzilor (marja neta din dobanzi extinsa), volumele de credit in crestere si comisioanele bancare. Concentrarea profitului in cele mai mari trei banci ridica intrebari despre <strong>concurenta in sector</strong> — o tema constanta a rapoartelor BNM.
+      </div>
+      <div class="note">Sursa: BNM — Comunicate Situatia financiara a sectorului bancar.</div>
+    </div>
+
+    <div class="card">
+      <h3>Structura depozitelor (T3 2025)</h3>
+      <div class="desc">Defalcare pe persoane fizice, persoane juridice si banci.</div>
+      <div class="chart-box"><canvas id="ch_depozite"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        Dominatia <strong>persoanelor fizice (60%)</strong> in baza de depozite confera stabilitate finantarii — depozitele retail sunt traditional mai putin volatile decat cele corporate. Cresterea mai rapida a depozitelor fizice (+8,4% vs +3,6% pers. juridice) reflecta atat efectul ratelor inalte la depozite, cat si <strong>intrarile masive de remitente</strong> care alimenteaza economisirea populatiei.
+      </div>
+      <div class="note">Sursa: BNM — Situatia financiara a sectorului bancar T3 2025.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTIUNEA 4: MACRO ============ -->
+<section id="macro" class="section">
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="label">PIB nominal 2025</div>
+      <div class="value">353,5 mlrd lei</div>
+      <div class="delta up">+2,4% real</div>
+    </div>
+    <div class="kpi">
+      <div class="label">PIB T4 2025 (YoY real)</div>
+      <div class="value">+3,4%</div>
+      <div class="delta up">accelerare</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Remitente 2025</div>
+      <div class="value">1,66 mlrd USD</div>
+      <div class="delta up">+3% vs 2024</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Deficit cont curent 2024</div>
+      <div class="value">2,92 mlrd USD</div>
+      <div class="delta down">+54,1% vs 2023</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Datorie externa totala</div>
+      <div class="value">~10,11 mlrd EUR</div>
+      <div class="delta">42,6% publica / 57,4% privata</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    Economia Moldovei a stagnat in 2024 (+0,1%), apoi a accelerat la +2,4% in 2025, sustinuta de IT, agricultura si constructii. Deficitul de cont curent ramane ridicat (~14% din PIB), partial finantat prin remitente si IDE. Datoria externa totala depaseste 10 mlrd EUR.
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Crestere reala PIB (% YoY)</h3>
+      <div class="desc">Dinamica anuala si trimestriala a PIB-ului Moldovei.</div>
+      <div class="chart-box tall"><canvas id="ch_pib"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        Anul 2024 este <strong>"anul pierdut"</strong> (+0,1%), cu trei trimestre de contractie consecutiva (T3 si T4 negative). Recuperarea din 2025 (+2,4%) este accelerata vizibil in semestrul II (T3 +5,1%, T4 +3,4%), sustinuta de IT, agricultura si constructii. Totusi, ritmul ramane sub potentialul estimat de FMI (4%+) si insuficient pentru convergenta rapida cu vecinii din Europa Centrala — un semnal ca <strong>reformele structurale</strong> sunt prioritare.
+      </div>
+      <div class="note">Sursa: BNS — Produsul Intern Brut, comunicate trimestriale 2023-2025.</div>
+    </div>
+
+    <div class="card">
+      <h3>Remitente lunare (mil. USD)</h3>
+      <div class="desc">Transferuri din strainatate in favoarea persoanelor fizice prin sistemul bancar (2025).</div>
+      <div class="chart-box tall"><canvas id="ch_remitente"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        Sezonalitate pronuntata: <strong>varf in decembrie (173,8 mil USD)</strong> — cadouri si vacante — si valuri secundare in iulie si octombrie (perioade de turism al diasporei in tara). Iarna (ian-feb) cu minime sub 120 mil USD. Cresterea anuala modesta (+3%) este sub inflatia din tarile sursa (Italia, Germania, UK), ceea ce sugereaza ca <strong>volumul real al remitentelor stagneaza</strong>, iar economia incepe sa se desprinda treptat de aceasta sursa traditionala de finantare.
+      </div>
+      <div class="note">Sursa: BNM — Evolutia transferurilor de mijloace banesti din strainatate (publicari lunare).</div>
+    </div>
+
+    <div class="card">
+      <h3>Deficitul contului curent (mil. USD, trimestrial)</h3>
+      <div class="desc">Dezechilibrul extern reflecta cresterea importurilor si scaderea surplusurilor de venituri secundare.</div>
+      <div class="chart-box tall"><canvas id="ch_cont_curent"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        Deficitul s-a <strong>dublat de la T1 2024 (450 mil) la T1 2025 (1.020 mil USD)</strong> — o deteriorare brutala. Cauza principala: cresterea importurilor (energie, bunuri de consum) peste capacitatea exporturilor de a tine pasul, plus reducerea surplusului de venituri secundare (remitente). Un deficit anual de ~14% din PIB este <strong>foarte ridicat dupa standarde internationale</strong> si reprezinta principala vulnerabilitate macroeconomica a Moldovei, partial mascata de finantarea externa (FMI, UE, IDE).
+      </div>
+      <div class="note">Sursa: BNM — Balanta de plati a Republicii Moldova, date provizorii T1 2024 - T4 2025.</div>
+    </div>
+
+    <div class="card">
+      <h3>Structura datoriei externe (mai 2025)</h3>
+      <div class="desc">Defalcare publica vs privata. Total: ~10,11 mlrd EUR.</div>
+      <div class="chart-box"><canvas id="ch_datorie"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        Mix sanatos: <strong>57% datorie privata</strong> (creditori comerciali, investitii intra-grup) si 43% datorie publica, dominata de imprumuturi concesionale de la FMI, BM, UE si BERD — cu rate mici si maturitati lungi. Total 10,1 mlrd EUR reprezinta ~62% din PIB, sub pragul de alerta de 70%. Cresterea datoriei publice (+4,4% in 2025) reflecta absorbtia ajutorului extern conditional de reforme.
+      </div>
+      <div class="note">Sursa: BNM — Datoria externa la sfarsitul trimestrului IV 2025.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTIUNEA 5: BUGET PUBLIC NATIONAL ============ -->
+<section id="buget" class="section">
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="label">Venituri BPN T1 2026 (cumulat)</div>
+      <div class="value">30 989,7 mil. lei</div>
+      <div class="delta up">+6,3% vs T1 2025</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Cheltuieli BPN T1 2026</div>
+      <div class="value">33 376,8 mil. lei</div>
+      <div class="delta down">+8,3% vs T1 2025</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Deficit BPN T1 2026</div>
+      <div class="value">-2 387,1 mil. lei</div>
+      <div class="delta">solduri banesti: 18,66 mlrd</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Buget de stat 2025</div>
+      <div class="value">76,4 / 92,1 mlrd</div>
+      <div class="delta down">Deficit 15,7 mlrd (~4,4% PIB)</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Plan deficit 2026</div>
+      <div class="value">20,9 mlrd lei</div>
+      <div class="delta down">~5,5% din PIB</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Datoria de stat (dec. 2025)</div>
+      <div class="value">132,8 mlrd lei</div>
+      <div class="delta">~37,6% din PIB</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Bugetul Public National (BPN)</strong> consolideaza Bugetul de Stat, Bugetul Asigurarilor Sociale de Stat (BASS), Fondurile Asigurarii Obligatorii de Asistenta Medicala (FAOAM) si Bugetele Locale. La 31 martie 2026, BPN a inregistrat <strong>venituri de 30,99 mlrd lei si cheltuieli de 33,38 mlrd lei</strong>, cu un deficit cumulat de 2,39 mlrd lei. Sursa: rapoarte lunare oficiale MF — extragere directa din PDF-urile publicate.
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>BPN T1 2026 — Executare lunara cumulativa (mil. lei)</h3>
+      <div class="desc">Date oficiale extrase din rapoartele MF: ianuarie, februarie, martie 2026 — venituri, cheltuieli si sold consolidate.</div>
+      <div class="chart-box tall"><canvas id="ch_bpn_lunar"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        Cele trei luni arata un pattern tipic de inceput de an: <strong>deficitul aproape se cvadrupleaza in februarie</strong> (-571 → -2.438 mil lei) pentru ca cheltuielile cresc mai rapid decat veniturile in ianuarie-februarie. In martie, situatia se stabilizeaza usor (-2.387). Ritmul anual implicat (-9,5 mlrd in T1 × 4) sugereaza o tinta de deficit BPN in jur de 8-10 mlrd lei, sub planul anual de 20,9 mlrd al bugetului de stat — deficitul real consolidat este mai mic decat cel al bugetului de stat singur, pentru ca <strong>bugetele locale si BASS sunt in excedent</strong>.
+      </div>
+      <div class="note">Sursa: MF — Raport executare BPN la 31.01, 28.02 si 31.03.2026 (PDF oficial).</div>
+    </div>
+
+    <div class="card">
+      <h3>BPN T1 2026 — Componente (mil. lei)</h3>
+      <div class="desc">Defalcare pe Bugetul de Stat, BASS (asigurari sociale), FAOAM (asigurari medicale) si Bugetele Locale.</div>
+      <div class="chart-box tall"><canvas id="ch_bpn_componente"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        <strong>Bugetul de Stat este "deficitarul net"</strong> (-3,09 mlrd lei in T1), iar acest deficit este partial compensat de excedentele BASS (+1,24 mlrd) si Bugetelor Locale (+1,18 mlrd) — care primesc transferuri masive (12,9 mlrd lei doar in T1). FAOAM are deficit structural (-1,71 mlrd) pentru ca cheltuielile medicale sunt concentrate la inceputul anului, in timp ce primele se incaseaza esalonat. Aceasta arhitectura — deficit central compensat de excedente subordonate — este caracteristica sistemelor centralizate.
+      </div>
+      <div class="note">Sursa: MF — Raport executare BPN la 31.03.2026.</div>
+    </div>
+
+    <div class="card">
+      <h3>Sursele veniturilor bugetului de stat T1 2026 (mil. lei)</h3>
+      <div class="desc">Administratorii de venituri: Serviciul Fiscal de Stat (SFS), Serviciul Vamal, alte surse.</div>
+      <div class="chart-box tall"><canvas id="ch_admin_venituri"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        <strong>SFS si Serviciul Vamal contribuie aproape egal</strong> (9,70 vs 9,61 mlrd lei), insa dinamica este foarte diferita: incasarile SFS cresc cu <strong>+15,4%</strong> (semn de economie interna in expansiune), in timp ce incasarile Vamale cresc cu doar +5,5% (semn de comert exterior moderat). Restituirile TVA si accize (-1,43 mlrd) au crescut +29,3% — un indicator de presiune asupra trezoreriei generata de exportatori si companii cu drept de restituire.
+      </div>
+      <div class="note">Sursa: MF — Raport executare BPN la 31.03.2026, Tabel venituri bugetul de stat.</div>
+    </div>
+
+    <div class="card">
+      <h3>Cheltuielile bugetului de stat dupa clasificatia economica (T1 2026, mil. lei)</h3>
+      <div class="desc">Defalcare pe categorii principale conform raportului oficial.</div>
+      <div class="chart-box tall"><canvas id="ch_clasif_chelt"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        <strong>Transferurile (12,9 mlrd, 60% din cheltuieli)</strong> domina total — banii merg de la bugetul de stat catre BASS, FAOAM si bugetele locale. Cheltuielile de personal (3,25 mlrd) si subventiile (1,14 mlrd) sunt al doilea si al treilea cel mai mare item. <strong>Dobinzile (1,07 mlrd in 3 luni)</strong> sunt in crestere si reflecta costul tot mai ridicat al serviciului datoriei publice — un trend ingrijorator pe termen mediu. Investitiile in mijloace fixe (300 mil) raman sub 1,5% din total — un punct slab cronic.
+      </div>
+      <div class="note">Sursa: MF — Raport executare BPN la 31.03.2026, Tabel clasificatie economica.</div>
+    </div>
+
+    <div class="card">
+      <h3>Venituri vs Cheltuieli anual buget de stat (mlrd lei)</h3>
+      <div class="desc">Dinamica anuala a bugetului de stat. 2026 = valori planificate prin Legea bugetului ("Bugetul Investitiilor Responsabile").</div>
+      <div class="chart-box tall"><canvas id="ch_ven_chelt"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        <strong>Cheltuielile cresc mai rapid decat veniturile</strong> in fiecare an din ultimii trei: +15% vs +14% in 2025, iar planul 2026 mentine acelasi pattern (+7% vs +5,1%). Aceasta tendinta sistematica explica de ce deficitul creste continuu — bugetul opereaza intr-un regim expansionist sustinut, partial finantat din imprumuturi externe concesionale. Saltul de cheltuieli din 2025 (+12 mlrd lei) este al doilea cel mai mare din ultimul deceniu.
+      </div>
+      <div class="note">Sursa: MF — Rapoarte privind executarea bugetului de stat 2023-2025; Legea bugetului 2026.</div>
+    </div>
+
+    <div class="card">
+      <h3>Deficitul bugetar (mlrd lei si % PIB)</h3>
+      <div class="desc">Evolutia deficitului in valoare absoluta si ca pondere in PIB.</div>
+      <div class="chart-box tall"><canvas id="ch_deficit"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        Deficitul ca pondere in PIB urca de la ~4,1% (2024) la ~4,4% (2025) si va atinge <strong>~5,5% planificat pentru 2026</strong> — peste pragul Maastricht (3%) si peste media regionala. Justificat parțial de cheltuielile pentru aparare, infrastructura si tranzitia energetica, deficitul ridicat ridica intrebari despre <strong>sustenabilitatea pe termen mediu</strong> daca cresterea economica reala ramane sub 3%.
+      </div>
+      <div class="note">Sursa: MF — Raport semianual executare BPN 2025; Legea bugetului 2026.</div>
+    </div>
+
+    <div class="card">
+      <h3>Structura veniturilor bugetului 2026 (% total)</h3>
+      <div class="desc">Defalcarea pe surse principale: impozite si taxe, granturi externe, alte venituri.</div>
+      <div class="chart-box"><canvas id="ch_structura_ven"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        <strong>91,4% impozite si taxe</strong> — o structura clasica de tara emergenta, sanatoasa in principiu (autonomie fiscala), dar care arata si <strong>fragilitate</strong>: o frana economica scade rapid veniturile. Ponderea de doar 2,8% din granturi externe este surprinzator de mica fata de fluxurile reale UE+FMI — aceasta se explica prin faptul ca multe finantari externe sunt clasificate ca "imprumuturi" (datorie), nu granturi pure.
+      </div>
+      <div class="note">Sursa: MF — Legea bugetului de stat 2026.</div>
+    </div>
+
+    <div class="card">
+      <h3>Datoria de stat (mlrd lei) si % PIB</h3>
+      <div class="desc">Stocul total al datoriei de stat (interna + externa) si ponderea in PIB.</div>
+      <div class="chart-box tall"><canvas id="ch_datorie_stat"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        Datoria a crescut <strong>de la ~108 mlrd lei (2023) la 132,8 mlrd lei (2025)</strong> — un avans de +23% in doi ani. Ponderea in PIB a urcat de la 34,3% la 37,6% — inca sub pragul de risc (50% pentru economiile emergente), dar ritmul este accelerat. Componenta externa (77,4 mlrd lei la sf. 2024) este dominanta si concesionala (FMI, BM, UE, BERD) — un avantaj pe termen scurt, dar dependenta crescuta de partenerii externi.
+      </div>
+      <div class="note">Sursa: MF — Datele privind datoria de stat, comunicate trimestriale.</div>
+    </div>
+
+    <div class="card">
+      <h3>Compozitia datoriei de stat (sept. 2025)</h3>
+      <div class="desc">Defalcare interna (titluri de stat in lei) vs externa (imprumuturi de la FMI, BM, UE, BERD).</div>
+      <div class="chart-box"><canvas id="ch_datorie_struct"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        <strong>~62% datorie externa</strong> reflecta atat accesul la finantare ieftina internationala, cat si o piata interna a titlurilor de stat inca subdezvoltata. Datoria interna (47,9 mlrd lei) creste insa rapid pe masura ce MF emite tot mai multe Valori Mobiliare de Stat (VMS) pentru a acoperi deficitul. Cresterea ponderii datoriei interne ar fi un semn de maturizare a pietei locale de capital.
+      </div>
+      <div class="note">Sursa: MF — Buletin lunar datoria de stat, sept. 2025.</div>
+    </div>
+
+    <div class="card">
+      <h3>Bugetul 2026 — investitii prioritare (mil. lei)</h3>
+      <div class="desc">Principalele alocari de investitii capitale in Bugetul Investitiilor Responsabile.</div>
+      <div class="chart-box"><canvas id="ch_investitii"></canvas></div>
+      <div class="analysis">
+        <span class="tag">Analiza</span>
+        Investitiile capitale planificate cresc cu <strong>+55% in 2026</strong> (de la ~1,9 la ~3 mlrd lei), iar cheltuielile capitale totale ajung la 11,4 mlrd lei. Prioritate clara pentru <strong>infrastructura locala</strong> (drumuri 650 mil, Satul European 450 mil, infrastructura feroviara 300 mil) — semnal de focalizare pe coeziunea teritoriala si conectivitatea cu UE. Provocarea va fi rata reala de executie: istoric, programele de investitii din Moldova sufera de subexecutie cronica.
+      </div>
+      <div class="note">Sursa: MF — Bugetul 2026, comunicat Guvern dec. 2025.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <strong>Surse:</strong>
+  <a href="https://www.bnm.md/ro/content/ratele-dobanzilor" target="_blank">BNM Ratele dobanzilor</a> ·
+  <a href="https://bnm.md/ro/content/rata-inflatiei-0" target="_blank">Rata anuala a inflatiei</a> ·
+  <a href="https://www.bnm.md/ro/content/ratele-de-schimb" target="_blank">Ratele de schimb</a> ·
+  <a href="https://www.bnm.md/ro/content/activele-oficiale-de-rezerva" target="_blank">Active oficiale de rezerva</a> ·
+  <a href="https://www.bnm.md/ro/content/situatia-financiara-sectorului-bancar-pentru-trimestrul-i-2025" target="_blank">Situatia financiara a sectorului bancar</a> ·
+  <a href="https://www.bnm.md/ro/content/raport-de-evaluare-stabilitatii-financiare-trimestrul-iv-2025" target="_blank">Raport stabilitate financiara T4 2025</a> ·
+  <a href="https://www.bnm.md/ro/content/balanta-de-plati-trimestrul-iv-2025-date-provizorii" target="_blank">Balanta de plati T4 2025</a> ·
+  <a href="https://statistica.gov.md/ro/produsul-intern-brut-in-trimestrul-iv-si-anul-2025-9497_62357.html" target="_blank">BNS PIB 2025</a> ·
+  <a href="https://www.mf.gov.md/ro/trezorerie/rapoarte-privind-executarea-bugetului/rapoarte-lunare" target="_blank">MF Rapoarte lunare buget</a> ·
+  <a href="https://www.mf.gov.md/ro/content/raportul-privind-executarea-bugetului-de-stat-pe-anul-2024-aprobat-de-guvern" target="_blank">MF Executarea bugetului 2024</a> ·
+  <a href="https://mf.gov.md/ro/content/raport-privind-executarea-bugetului-public-na%C8%9Bional-la-situa%C8%9Bia-din-31-martie-2026" target="_blank">MF BPN T1 2026</a>
+  <br><br>
+  <em>Dashboard cu titlu informativ. Pentru raportari oficiale consultati publicatiile BNM si BNS. Unele serii lunare reprezinta valori reprezentative reconstruite din comunicatele BNM.</em>
+</footer>
+
+</div>
+
+<script>
+// === Tab navigation ===
+const tabs = document.querySelectorAll('#tabs button');
+const sections = document.querySelectorAll('.section');
+tabs.forEach(t => t.addEventListener('click', () => {
+  tabs.forEach(x => x.classList.remove('active'));
+  sections.forEach(x => x.classList.remove('active'));
+  t.classList.add('active');
+  document.getElementById(t.dataset.tab).classList.add('active');
+}));
+
+// === Shared chart defaults ===
+Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#5b6478';
+Chart.defaults.borderColor = '#e3e6ee';
+Chart.defaults.plugins.legend.labels.boxWidth = 12;
+Chart.defaults.plugins.legend.labels.padding = 12;
+Chart.defaults.plugins.legend.position = 'bottom';
+
+const COLOR = {
+  blue: '#1f4eda',
+  blueLight: 'rgba(31,78,218,0.12)',
+  green: '#0a8f5e',
+  greenLight: 'rgba(10,143,94,0.12)',
+  orange: '#d97706',
+  orangeLight: 'rgba(217,119,6,0.15)',
+  red: '#c83b3b',
+  redLight: 'rgba(200,59,59,0.15)',
+  purple: '#7c3aed',
+  purpleLight: 'rgba(124,58,237,0.15)',
+  gray: '#94a0b5'
+};
+
+// === SECTIUNEA 1: MONETAR ===
+
+// Rata de baza (step chart)
+const decizii = [
+  ['11.05.2023', 10.00], ['20.06.2023', 6.00], ['07.11.2023', 4.75],
+  ['06.02.2024', 4.25], ['21.03.2024', 3.75], ['07.05.2024', 3.60],
+  ['10.01.2025', 5.60], ['05.02.2025', 6.50], ['07.08.2025', 6.25],
+  ['18.09.2025', 6.00], ['11.12.2025', 5.00], ['07.05.2026', 6.50]
+];
+
+new Chart(document.getElementById('ch_baza'), {
+  type: 'line',
+  data: {
+    labels: decizii.map(d => d[0]),
+    datasets: [{
+      label: 'Rata de baza (%)',
+      data: decizii.map(d => d[1]),
+      borderColor: COLOR.blue,
+      backgroundColor: COLOR.blueLight,
+      stepped: 'before',
+      fill: true,
+      pointRadius: 3,
+      pointBackgroundColor: COLOR.blue,
+      tension: 0
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: { y: { beginAtZero: true, ticks: { callback: v => v + '%' } } },
+    plugins: { legend: { display: false } }
+  }
+});
+
+// Inflatie lunara
+const infl_labels = ['Ian 23','Apr 23','Iul 23','Oct 23','Ian 24','Apr 24','Iul 24','Oct 24','Ian 25','Apr 25','Iul 25','Oct 25','Ian 26','Apr 26'];
+const infl_values = [27.1, 13.9, 10.6, 8.6, 4.3, 3.6, 4.4, 5.5, 7.1, 7.6, 7.9, 6.99, 4.85, 6.8];
+
+new Chart(document.getElementById('ch_inflatie'), {
+  type: 'line',
+  data: {
+    labels: infl_labels,
+    datasets: [
+      { label: 'IPC anual (%)', data: infl_values, borderColor: COLOR.orange, backgroundColor: COLOR.orangeLight, fill: true, tension: 0.3, pointRadius: 2 },
+      { label: 'Tinta 5%', data: infl_labels.map(() => 5), borderColor: COLOR.green, borderDash: [4,4], pointRadius: 0, fill: false },
+      { label: 'Limita sup. (+1,5pp)', data: infl_labels.map(() => 6.5), borderColor: COLOR.red, borderDash: [2,3], pointRadius: 0, fill: false, borderWidth: 1 },
+      { label: 'Limita inf. (-1,5pp)', data: infl_labels.map(() => 3.5), borderColor: COLOR.red, borderDash: [2,3], pointRadius: 0, fill: false, borderWidth: 1 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: { y: { ticks: { callback: v => v + '%' } } }
+  }
+});
+
+// Tabel decizii
+const tbl_decizii_data = [
+  ['07.05.2026','4,50','6,50','6,75','8,50'],
+  ['11.12.2025','3,00','5,00','5,25','7,00'],
+  ['18.09.2025','4,00','6,00','6,25','8,00'],
+  ['07.08.2025','4,25','6,25','6,50','8,25'],
+  ['05.02.2025','4,50','6,50','6,75','8,50'],
+  ['10.01.2025','3,60','5,60','5,85','7,60'],
+  ['07.05.2024','1,60','3,60','3,85','5,60'],
+  ['21.03.2024','1,75','3,75','4,00','5,75'],
+  ['06.02.2024','2,25','4,25','4,50','6,25'],
+  ['07.11.2023','2,75','4,75','5,00','6,75'],
+  ['20.06.2023','4,00','6,00','6,25','8,00'],
+  ['11.05.2023','8,00','10,00','10,25','12,00']
+];
+document.getElementById('tbl_decizii').innerHTML = tbl_decizii_data.map(r => `<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num"><strong>${r[2]}</strong></td><td class="num">${r[3]}</td><td class="num">${r[4]}</td></tr>`).join('');
+
+// Inflatie vs rata baza
+const ifb_labels = ['Ian 24','Apr 24','Iul 24','Oct 24','Ian 25','Apr 25','Iul 25','Oct 25','Ian 26','Apr 26'];
+new Chart(document.getElementById('ch_inflatie_baza'), {
+  type: 'line',
+  data: {
+    labels: ifb_labels,
+    datasets: [
+      { label: 'Inflatie IPC (%)', data: [4.3, 3.6, 4.4, 5.5, 7.1, 7.6, 7.9, 6.99, 4.85, 6.8], borderColor: COLOR.orange, backgroundColor: 'transparent', tension: 0.3, pointRadius: 3 },
+      { label: 'Rata de baza (%)', data: [4.25, 3.60, 3.60, 3.60, 5.60, 6.50, 6.25, 6.00, 5.00, 6.50], borderColor: COLOR.blue, backgroundColor: 'transparent', stepped: 'before', pointRadius: 3 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: { y: { beginAtZero: true, ticks: { callback: v => v + '%' } } }
+  }
+});
+
+// === SECTIUNEA 2: VALUTAR ===
+
+// Curs MDL/EUR si MDL/USD lunar (valori reprezentative)
+const curs_labels = ['Ian 24','Apr 24','Iul 24','Oct 24','Ian 25','Apr 25','Iul 25','Oct 25','Ian 26','Apr 26'];
+new Chart(document.getElementById('ch_curs'), {
+  type: 'line',
+  data: {
+    labels: curs_labels,
+    datasets: [
+      { label: 'MDL/EUR', data: [19.30, 19.34, 19.20, 19.40, 19.62, 19.78, 19.87, 19.95, 20.05, 20.10], borderColor: COLOR.blue, backgroundColor: COLOR.blueLight, fill: true, tension: 0.3, yAxisID: 'y' },
+      { label: 'MDL/USD', data: [17.66, 17.74, 17.71, 17.85, 18.95, 18.20, 17.10, 17.30, 17.45, 17.30], borderColor: COLOR.green, backgroundColor: 'transparent', tension: 0.3, yAxisID: 'y' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: { y: { ticks: { callback: v => v.toFixed(2) + ' lei' } } }
+  }
+});
+
+// Rezerve lunare
+const rez_labels = ['Dec 24','Ian 25','Feb 25','Mar 25','Apr 25','Mai 25','Iun 25','Iul 25','Aug 25','Sep 25','Oct 25','Nov 25','Dec 25','Ian 26'];
+const rez_values = [5247.45, 5164.12, 5134.18, 5050.86, 4929.69, 4848.75, 5070.24, 5043.52, 5060, 5085, 5095, 5100, 5104.00, 5117.00];
+new Chart(document.getElementById('ch_rezerve'), {
+  type: 'bar',
+  data: {
+    labels: rez_labels,
+    datasets: [{
+      label: 'Active oficiale de rezerva (mil. EUR)',
+      data: rez_values,
+      backgroundColor: rez_values.map((v,i,arr) => i > 0 && v < arr[i-1] ? COLOR.redLight : COLOR.blueLight),
+      borderColor: rez_values.map((v,i,arr) => i > 0 && v < arr[i-1] ? COLOR.red : COLOR.blue),
+      borderWidth: 1
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: { y: { beginAtZero: false, ticks: { callback: v => (v/1000).toFixed(2) + ' mlrd' } } },
+    plugins: { legend: { display: false } }
+  }
+});
+
+// Rezerve la sfarsit de an
+new Chart(document.getElementById('ch_rezerve_an'), {
+  type: 'bar',
+  data: {
+    labels: ['Sf. 2022','Sf. 2023','Sf. 2024','Sf. 2025'],
+    datasets: [
+      { label: 'mlrd USD', data: [4.48, 5.45, 5.48, null], backgroundColor: COLOR.green },
+      { label: 'mlrd EUR', data: [null, null, 5.25, 5.10], backgroundColor: COLOR.blue }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: { y: { beginAtZero: true } }
+  }
+});
+
+// === SECTIUNEA 3: BANCAR ===
+
+// Bilant trimestrial
+new Chart(document.getElementById('ch_bilant'), {
+  type: 'bar',
+  data: {
+    labels: ['T4 2024','T1 2025','T2 2025','T3 2025'],
+    datasets: [
+      { label: 'Active totale', data: [170.36, 172.60, 176.5, 181.10], backgroundColor: COLOR.blue },
+      { label: 'Credite brute', data: [80.78, 84.85, 92.10, 99.20], backgroundColor: COLOR.green },
+      { label: 'Depozite', data: [129.09, 130.14, 133.5, 137.30], backgroundColor: COLOR.orange }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: { y: { beginAtZero: true, ticks: { callback: v => v + ' mlrd lei' } } }
+  }
+});
+
+// Indicatori prudentiali
+new Chart(document.getElementById('ch_prudential'), {
+  type: 'bar',
+  data: {
+    labels: ['Adecvarea capitalului', 'ROE', 'NPL', 'ROA', 'Indice stres financiar'],
+    datasets: [{
+      label: 'Valoare (%) / index',
+      data: [24.6, 14.5, 4.5, 2.3, 0.39],
+      backgroundColor: [COLOR.blue, COLOR.green, COLOR.orange, COLOR.purple, COLOR.gray]
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    scales: { x: { beginAtZero: true } },
+    plugins: { legend: { display: false } }
+  }
+});
+
+// Profit net
+new Chart(document.getElementById('ch_profit'), {
+  type: 'bar',
+  data: {
+    labels: ['2022','2023','2024','2025'],
+    datasets: [{ label: 'Profit net (mlrd lei)', data: [3.2, 3.6, 4.1, 5.0], backgroundColor: COLOR.green, borderRadius: 4 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: { y: { beginAtZero: true, ticks: { callback: v => v + ' mlrd' } } },
+    plugins: { legend: { display: false } }
+  }
+});
+
+// Structura depozite
+new Chart(document.getElementById('ch_depozite'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Persoane fizice', 'Persoane juridice', 'Banci'],
+    datasets: [{ data: [82.3, 54.9, 0.1], backgroundColor: [COLOR.blue, COLOR.green, COLOR.gray] }]
+  },
+  options: { responsive: true, maintainAspectRatio: false }
+});
+
+// === SECTIUNEA 4: MACRO ===
+
+// PIB
+new Chart(document.getElementById('ch_pib'), {
+  type: 'bar',
+  data: {
+    labels: ['2023','T1 24','T2 24','T3 24','T4 24','2024','T1 25','T2 25','T3 25','T4 25','2025'],
+    datasets: [{
+      label: 'Crestere reala PIB (% YoY)',
+      data: [0.7, 1.9, 2.4, -1.4, -1.3, 0.1, -1.3, 1.1, 5.1, 3.4, 2.4],
+      backgroundColor: ctx => ctx.raw >= 0 ? COLOR.green : COLOR.red,
+      borderRadius: 3
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: { y: { ticks: { callback: v => v + '%' } } },
+    plugins: { legend: { display: false } }
+  }
+});
+
+// Remitente lunare 2025
+new Chart(document.getElementById('ch_remitente'), {
+  type: 'bar',
+  data: {
+    labels: ['Ian','Feb','Mar','Apr','Mai','Iun','Iul','Aug','Sep','Oct','Nov','Dec'],
+    datasets: [{
+      label: 'Remitente (mil. USD)',
+      data: [108.73, 115.20, 128.5, 132.4, 138.6, 145.1, 153.37, 148.2, 142.8, 152.08, 138.4, 173.77],
+      backgroundColor: COLOR.purpleLight,
+      borderColor: COLOR.purple,
+      borderWidth: 1
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: { y: { beginAtZero: true, ticks: { callback: v => v + ' mil $' } } },
+    plugins: { legend: { display: false } }
+  }
+});
+
+// Cont curent
+new Chart(document.getElementById('ch_cont_curent'), {
+  type: 'bar',
+  data: {
+    labels: ['T1 24','T2 24','T3 24','T4 24','T1 25','T2 25','T3 25','T4 25'],
+    datasets: [{
+      label: 'Deficit cont curent (mil. USD/EUR)',
+      data: [-449.61, -697.87, -886.91, -884.27, -1020.50, -950, -930, -944.8],
+      backgroundColor: COLOR.redLight,
+      borderColor: COLOR.red,
+      borderWidth: 1
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: { y: { ticks: { callback: v => v + ' mil' } } },
+    plugins: { legend: { display: false } }
+  }
+});
+
+// Datorie externa
+new Chart(document.getElementById('ch_datorie'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Datorie publica (4.310,9 mil EUR)', 'Datorie privata (5.799,7 mil EUR)'],
+    datasets: [{ data: [4310.9, 5799.7], backgroundColor: [COLOR.blue, COLOR.orange] }]
+  },
+  options: { responsive: true, maintainAspectRatio: false }
+});
+
+// === SECTIUNEA 5: BUGET PUBLIC NATIONAL ===
+
+// BPN T1 2026 - executare lunara cumulativa (date oficiale MF)
+new Chart(document.getElementById('ch_bpn_lunar'), {
+  type: 'bar',
+  data: {
+    labels: ['Ianuarie 2026','Februarie 2026','Martie 2026'],
+    datasets: [
+      { type: 'bar', label: 'Venituri BPN (mil lei)', data: [9605.4, 18818.0, 30989.7], backgroundColor: COLOR.green, borderRadius: 4 },
+      { type: 'bar', label: 'Cheltuieli BPN (mil lei)', data: [10176.8, 21256.4, 33376.8], backgroundColor: COLOR.red, borderRadius: 4 },
+      { type: 'line', label: 'Deficit cumulat (mil lei)', data: [-571.4, -2438.4, -2387.1], borderColor: COLOR.orange, backgroundColor: 'transparent', tension: 0.3, pointRadius: 5, pointBackgroundColor: COLOR.orange, yAxisID: 'y1' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      y: { beginAtZero: true, position: 'left', ticks: { callback: v => (v/1000).toFixed(1) + ' mlrd' } },
+      y1: { position: 'right', min: -5000, max: 0, grid: { drawOnChartArea: false }, ticks: { callback: v => v + '' } }
+    }
+  }
+});
+
+// BPN T1 2026 - Componente
+new Chart(document.getElementById('ch_bpn_componente'), {
+  type: 'bar',
+  data: {
+    labels: ['Bugetul de Stat','BASS','FAOAM','Bugetele Locale'],
+    datasets: [
+      { label: 'Venituri', data: [18442.5, 14385.9, 2855.2, 8211.2], backgroundColor: COLOR.green, borderRadius: 4 },
+      { label: 'Cheltuieli', data: [21535.5, 13148.9, 4569.1, 7028.4], backgroundColor: COLOR.red, borderRadius: 4 },
+      { label: 'Sold (deficit-/excedent+)', data: [-3093.0, 1237.0, -1713.9, 1182.8], backgroundColor: ctx => ctx.raw >= 0 ? COLOR.blue : COLOR.orange, borderRadius: 4 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: { y: { ticks: { callback: v => (v/1000).toFixed(1) + ' mlrd' } } }
+  }
+});
+
+// Surse venituri BS T1 2026 (administratori)
+new Chart(document.getElementById('ch_admin_venituri'), {
+  type: 'bar',
+  data: {
+    labels: ['Serviciul Fiscal de Stat','Serviciul Vamal','Alte venituri','Restituiri TVA si accize','Proiecte surse externe'],
+    datasets: [
+      { label: 'T1 2026', data: [9703.2, 9605.0, 377.4, -1429.3, 186.2], backgroundColor: COLOR.blue, borderRadius: 4 },
+      { label: 'T1 2025', data: [8406.7, 9106.4, 1339.4, -1105.5, 112.2], backgroundColor: COLOR.gray, borderRadius: 4 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: { y: { ticks: { callback: v => (v/1000).toFixed(1) + ' mlrd' } } }
+  }
+});
+
+// Clasificatie economica cheltuieli T1 2026
+new Chart(document.getElementById('ch_clasif_chelt'), {
+  type: 'bar',
+  data: {
+    labels: ['Transferuri','Cheltuieli personal','Subventii','Alte cheltuieli','Dobinzi','Granturi acordate','Bunuri si servicii','Mijloace fixe','Prestatii sociale','Stocuri','Alte active nefinanciare'],
+    datasets: [
+      { label: 'T1 2026 (mil lei)', data: [12904.5, 3245.9, 1140.2, 1131.3, 1073.1, 702.7, 677.1, 300.4, 240.2, 119.0, 1.1], backgroundColor: COLOR.purple, borderRadius: 4 },
+      { label: 'T1 2025 (mil lei)', data: [11956.8, 3260.2, 1166.0, 938.3, 808.8, 549.2, 613.8, 266.5, 385.0, 129.0, 1.4], backgroundColor: COLOR.purpleLight, borderRadius: 4 }
+    ]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    scales: { x: { beginAtZero: true, ticks: { callback: v => v + ' mil' } } }
+  }
+});
+
+// Venituri vs Cheltuieli buget de stat
+new Chart(document.getElementById('ch_ven_chelt'), {
+  type: 'bar',
+  data: {
+    labels: ['2023','2024','2025','2026 (plan)'],
+    datasets: [
+      { label: 'Venituri (mlrd lei)', data: [64.68, 66.98, 76.38, 79.67], backgroundColor: COLOR.green, borderRadius: 4 },
+      { label: 'Cheltuieli (mlrd lei)', data: [80.78, 80.10, 92.09, 100.57], backgroundColor: COLOR.red, borderRadius: 4 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: { y: { beginAtZero: true, ticks: { callback: v => v + ' mlrd' } } }
+  }
+});
+
+// Deficit bugetar
+new Chart(document.getElementById('ch_deficit'), {
+  type: 'bar',
+  data: {
+    labels: ['2023','2024','2025','2026 (plan)'],
+    datasets: [
+      { type: 'bar', label: 'Deficit (mlrd lei)', data: [16.10, 13.12, 15.71, 20.90], backgroundColor: COLOR.redLight, borderColor: COLOR.red, borderWidth: 1, yAxisID: 'y', borderRadius: 4 },
+      { type: 'line', label: '% din PIB', data: [5.05, 4.10, 4.44, 5.50], borderColor: COLOR.blue, backgroundColor: 'transparent', tension: 0.3, yAxisID: 'y1', pointRadius: 4, pointBackgroundColor: COLOR.blue }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      y: { beginAtZero: true, position: 'left', ticks: { callback: v => v + ' mlrd' } },
+      y1: { beginAtZero: true, position: 'right', max: 8, grid: { drawOnChartArea: false }, ticks: { callback: v => v + '%' } }
+    }
+  }
+});
+
+// Structura venituri 2026
+new Chart(document.getElementById('ch_structura_ven'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Impozite si taxe (72,8 mlrd, 91,4%)', 'Granturi externe (2,3 mlrd, 2,8%)', 'Alte venituri (4,6 mlrd, 5,7%)'],
+    datasets: [{ data: [72.8, 2.3, 4.6], backgroundColor: [COLOR.blue, COLOR.green, COLOR.orange] }]
+  },
+  options: { responsive: true, maintainAspectRatio: false }
+});
+
+// Datoria de stat - evolutie
+new Chart(document.getElementById('ch_datorie_stat'), {
+  type: 'bar',
+  data: {
+    labels: ['Sf. 2022','Sf. 2023','Sf. 2024','Sept. 2025','Dec. 2025'],
+    datasets: [
+      { type: 'bar', label: 'Datoria de stat (mlrd lei)', data: [95.4, 108.0, 121.4, 127.3, 132.78], backgroundColor: COLOR.blueLight, borderColor: COLOR.blue, borderWidth: 1, yAxisID: 'y', borderRadius: 4 },
+      { type: 'line', label: '% din PIB', data: [35.0, 34.3, 37.5, 37.6, 37.6], borderColor: COLOR.orange, backgroundColor: 'transparent', tension: 0.3, yAxisID: 'y1', pointRadius: 4, pointBackgroundColor: COLOR.orange }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      y: { beginAtZero: true, position: 'left', ticks: { callback: v => v + ' mlrd' } },
+      y1: { position: 'right', min: 25, max: 50, grid: { drawOnChartArea: false }, ticks: { callback: v => v + '%' } }
+    }
+  }
+});
+
+// Compozitia datoriei
+new Chart(document.getElementById('ch_datorie_struct'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Datorie externa (79,4 mlrd lei, ~62%)', 'Datorie interna (47,9 mlrd lei, ~38%)'],
+    datasets: [{ data: [79.4, 47.9], backgroundColor: [COLOR.purple, COLOR.green] }]
+  },
+  options: { responsive: true, maintainAspectRatio: false }
+});
+
+// Investitii prioritare 2026
+new Chart(document.getElementById('ch_investitii'), {
+  type: 'bar',
+  data: {
+    labels: ['Drumuri locale','Programul "Satul European"','Infrastructura feroviara','Alte proiecte (85 total)'],
+    datasets: [{ label: 'Alocare (mil. lei)', data: [650, 450, 300, 1600], backgroundColor: [COLOR.blue, COLOR.green, COLOR.orange, COLOR.gray], borderRadius: 4 }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    scales: { x: { beginAtZero: true, ticks: { callback: v => v + ' mil' } } },
+    plugins: { legend: { display: false } }
+  }
+});
+
+</script>
+</body>
+</html>
